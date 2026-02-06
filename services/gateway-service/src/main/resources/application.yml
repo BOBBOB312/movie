@@ -24,7 +24,7 @@ spring:
         - id: reviews
           uri: ${REVIEW_URL:http://localhost:8084}
           predicates:
-            - Path=/api/v1/reviews/**,/api/v1/movies/*/reviews/**
+            - Path=/api/v1/reviews/**,/api/v1/movies/**/reviews/**
         - id: recommendations
           uri: ${RECOMMEND_URL:http://localhost:8085}
           predicates:
