@@ -1,0 +1,39 @@
+:root {
+  --bg-start: #f7f3ea;
+  --bg-end: #e6edf4;
+  --brand: #234e52;
+  --accent: #c06c3f;
+  --text: #23303b;
+}
+
+body {
+  background: linear-gradient(140deg, var(--bg-start), var(--bg-end));
+  color: var(--text);
+  min-height: 100vh;
+}
+
+.navbar {
+  background: rgba(35, 78, 82, 0.95) !important;
+}
+
+.hero {
+  border-radius: 1rem;
+  background: linear-gradient(120deg, rgba(35, 78, 82, 0.95), rgba(192, 108, 63, 0.92));
+  color: #fff;
+  padding: 2rem;
+}
+
+.movie-card {
+  transition: transform .2s ease;
+}
+
+.movie-card:hover {
+  transform: translateY(-4px);
+}
+
+.poster {
+  width: 100%;
+  height: 280px;
+  object-fit: cover;
+  border-radius: .5rem;
+}
