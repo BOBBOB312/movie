@@ -1,0 +1,8 @@
+server:
+  port: ${SERVER_PORT:8085}
+
+app:
+  neo4j:
+    uri: ${NEO4J_URI:bolt://localhost:7687}
+    user: ${NEO4J_USER:neo4j}
+    password: ${NEO4J_PASSWORD:password}
