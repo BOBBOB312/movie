@@ -8,6 +8,7 @@
   <link href="/assets/app.css" rel="stylesheet">
 </head>
 <body>
+<nav id="mainNav" class="navbar navbar-expand-lg navbar-dark"></nav>
 <div class="container py-4">
   <a href="/movies.html" class="btn btn-outline-dark mb-3">返回</a>
   <div id="movie"></div>
@@ -39,6 +40,7 @@
 
 <script src="/assets/app.js"></script>
 <script>
+  buildNav('movies');
   const movieId = qs('id');
   let currentMovie = null;
 
@@ -112,8 +114,11 @@
       });
       document.getElementById('reviewTitle').value = '';
       document.getElementById('reviewContent').value = '';
+      document.getElementById('reviewMsg').className = 'small text-success mt-2';
+      document.getElementById('reviewMsg').textContent = '发布成功，等待管理员审核后展示。';
       loadReviews();
     } catch (e) {
+      document.getElementById('reviewMsg').className = 'small text-danger mt-2';
       document.getElementById('reviewMsg').textContent = e.message;
     }
   });

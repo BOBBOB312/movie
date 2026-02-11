@@ -21,7 +21,7 @@ public class UserEntity {
     private String passwordHash;
 
     @Column(nullable = false, length = 32)
-    private String role = "USER";
+    private String role = "ROLE_USER";
 
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt = LocalDateTime.now();

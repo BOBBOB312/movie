@@ -2,6 +2,7 @@ package com.movie.review.model;
 
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.index.CompoundIndex;
+import org.springframework.data.mongodb.core.index.CompoundIndexes;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 import java.time.Instant;
@@ -10,7 +11,10 @@ import java.util.List;
 import java.util.UUID;
 
 @Document("reviews")
-@CompoundIndex(name = "movie_created_idx", def = "{'movieId': 1, 'createdAt': -1}")
+@CompoundIndexes({
+        @CompoundIndex(name = "movie_created_idx", def = "{'movieId': 1, 'createdAt': -1}"),
+        @CompoundIndex(name = "user_created_idx", def = "{'userId': 1, 'createdAt': -1}")
+})
 public class ReviewDoc {
     @Id
     private String id;
@@ -23,6 +27,8 @@ public class ReviewDoc {
     private List<String> tags = new ArrayList<>();
     private Boolean spoiler = false;
     private Long likeCount = 0L;
+    private String status = "PENDING";
+    private String rejectReason;
     private Instant createdAt = Instant.now();
 
     public String getReviewId() { return reviewId; }
@@ -42,5 +48,9 @@ public class ReviewDoc {
     public void setSpoiler(Boolean spoiler) { this.spoiler = spoiler; }
     public Long getLikeCount() { return likeCount; }
     public void setLikeCount(Long likeCount) { this.likeCount = likeCount; }
+    public String getStatus() { return status; }
+    public void setStatus(String status) { this.status = status; }
+    public String getRejectReason() { return rejectReason; }
+    public void setRejectReason(String rejectReason) { this.rejectReason = rejectReason; }
     public Instant getCreatedAt() { return createdAt; }
 }

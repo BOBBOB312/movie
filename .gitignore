@@ -5,3 +5,7 @@ target/
 .DS_Store
 node_modules/
 .env
+.pids/
+.logs/
+docs/
+.tmp_report_unpacked/

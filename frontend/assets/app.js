@@ -18,6 +18,47 @@ function clearAuth() {
   localStorage.removeItem("refreshToken");
 }
 
+function parseJwtPayload() {
+  const t = token();
+  if (!t) return null;
+  try {
+    const parts = t.split('.');
+    if (parts.length !== 3) return null;
+    return JSON.parse(atob(parts[1].replace(/-/g,'+').replace(/_/g,'/')));
+  } catch (e) { return null; }
+}
+
+function buildNav(activePage) {
+  const payload = parseJwtPayload();
+  const loggedIn = !!payload;
+  const isAdmin = payload && (payload.role === 'ROLE_ADMIN' || payload.role === 'ADMIN');
+  const username = payload ? payload.username : '';
+
+  const navEl = document.getElementById('mainNav');
+  if (!navEl) return;
+
+  const adminLink = isAdmin ? `<a class="nav-link${activePage === 'admin' ? ' active' : ''}" href="/admin.html">管理后台</a>` : '';
+
+  let rightLinks = '';
+  if (loggedIn) {
+    rightLinks = `
+      <a class="nav-link${activePage === 'profile' ? ' active' : ''}" href="/profile.html">个人中心</a>
+      ${adminLink}
+      <span class="nav-link disabled" style="opacity:.7">${username}</span>`;
+  } else {
+    rightLinks = `<a class="nav-link${activePage === 'login' ? ' active' : ''}" href="/login.html">登录</a>`;
+  }
+
+  navEl.innerHTML = `
+    <div class="container">
+      <a class="navbar-brand" href="/index.html">MovieHub</a>
+      <div class="navbar-nav">
+        <a class="nav-link${activePage === 'movies' ? ' active' : ''}" href="/movies.html">电影列表</a>
+        ${rightLinks}
+      </div>
+    </div>`;
+}
+
 async function api(path, options = {}) {
   const headers = options.headers || {};
   headers["Content-Type"] = "application/json";
@@ -42,6 +83,7 @@ async function api(path, options = {}) {
       json = await res.json();
     } else {
       clearAuth();
+      location.href = '/login.html';
     }
   }
   if (json.code !== 0) {
@@ -53,3 +95,12 @@ async function api(path, options = {}) {
 function qs(name) {
   return new URLSearchParams(window.location.search).get(name);
 }
+
+// Auth guard: redirect to login if not authenticated
+(function() {
+  const page = location.pathname;
+  const publicPages = ['/login.html', '/register.html'];
+  if (!publicPages.includes(page) && !token()) {
+    location.href = '/login.html';
+  }
+})();

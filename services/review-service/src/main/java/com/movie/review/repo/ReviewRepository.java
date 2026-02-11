@@ -8,6 +8,9 @@ import java.util.Optional;
 
 public interface ReviewRepository extends MongoRepository<ReviewDoc, String> {
     List<ReviewDoc> findByMovieIdOrderByCreatedAtDesc(Long movieId);
+    List<ReviewDoc> findByMovieIdAndStatusOrderByCreatedAtDesc(Long movieId, String status);
     List<ReviewDoc> findByUserIdOrderByCreatedAtDesc(Long userId);
+    List<ReviewDoc> findByStatusOrderByCreatedAtDesc(String status);
     Optional<ReviewDoc> findByReviewId(String reviewId);
+    Optional<ReviewDoc> findByReviewIdAndStatus(String reviewId, String status);
 }

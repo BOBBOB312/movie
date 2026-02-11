@@ -1,8 +1,14 @@
 server:
   port: ${SERVER_PORT:8085}
 
-app:
-  neo4j:
-    uri: ${NEO4J_URI:bolt://localhost:7687}
-    user: ${NEO4J_USER:neo4j}
-    password: ${NEO4J_PASSWORD:password}
+spring:
+  application:
+    name: recommend-service
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/movie}
+    username: ${DB_USER:movie}
+    password: ${DB_PASSWORD:movie}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false

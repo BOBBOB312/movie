@@ -8,22 +8,55 @@
   <link href="/assets/app.css" rel="stylesheet">
 </head>
 <body>
+<nav id="mainNav" class="navbar navbar-expand-lg navbar-dark"></nav>
 <div class="container py-4">
   <a href="javascript:history.back()" class="btn btn-outline-dark mb-3">返回</a>
   <div id="detail"></div>
+
+  <div class="card mt-3">
+    <div class="card-body">
+      <h5>评论</h5>
+      <textarea id="commentContent" class="form-control mb-2" rows="3" placeholder="写下你的评论"></textarea>
+      <button id="commentBtn" class="btn btn-dark btn-sm">发表评论</button>
+      <div id="commentMsg" class="small text-danger mt-2"></div>
+      <div id="commentList" class="vstack gap-2 mt-3"></div>
+    </div>
+  </div>
 </div>
 
 <script src="/assets/app.js"></script>
 <script>
+  buildNav('');
   const reviewId = qs('reviewId');
+  let review = null;
+
+  function renderComments(list) {
+    const el = document.getElementById('commentList');
+    if (!list.length) {
+      el.innerHTML = '<div class="alert alert-light mb-0">暂无评论</div>';
+      return;
+    }
+    el.innerHTML = list.map(c => `
+      <div class="border rounded p-2">
+        <div class="small text-muted mb-1">${c.username || '用户'} · ${new Date(c.createdAt).toLocaleString()}</div>
+        <div>${c.content || ''}</div>
+      </div>
+    `).join('');
+  }
+
+  async function loadComments() {
+    const list = await api(`/reviews/${reviewId}/comments`);
+    renderComments(list);
+  }
+
   async function load() {
-    const r = await api(`/reviews/${reviewId}`);
+    review = await api(`/reviews/${reviewId}`);
     document.getElementById('detail').innerHTML = `
       <div class="card">
         <div class="card-body">
-          <h3>${r.title || '(无标题)'}</h3>
-          <p class="text-muted">作者：${r.username} · 点赞：<span id="likeCount">${r.likeCount}</span></p>
-          <p>${r.content || ''}</p>
+          <h3>${review.title || '(无标题)'}</h3>
+          <p class="text-muted">作者：${review.username} · 点赞：<span id="likeCount">${review.likeCount}</span> · 状态：${review.status || 'APPROVED'}</p>
+          <p>${review.content || ''}</p>
           <button id="likeBtn" class="btn btn-dark">点赞</button>
         </div>
       </div>`;
@@ -36,6 +69,23 @@
         alert(e.message);
       }
     });
+
+    document.getElementById('commentBtn').addEventListener('click', async () => {
+      const content = document.getElementById('commentContent').value;
+      try {
+        await api(`/reviews/${reviewId}/comments`, {
+          method: 'POST',
+          body: JSON.stringify({content})
+        });
+        document.getElementById('commentContent').value = '';
+        document.getElementById('commentMsg').textContent = '';
+        loadComments();
+      } catch (e) {
+        document.getElementById('commentMsg').textContent = e.message;
+      }
+    });
+
+    loadComments();
   }
   load();
 </script>

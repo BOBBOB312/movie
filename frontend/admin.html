@@ -8,8 +8,8 @@
   <link href="/assets/app.css" rel="stylesheet">
 </head>
 <body>
+<nav id="mainNav" class="navbar navbar-expand-lg navbar-dark"></nav>
 <div class="container py-4" style="max-width: 780px;">
-  <a href="/index.html" class="btn btn-outline-dark mb-3">返回首页</a>
   <h2 class="mb-3">管理员 - 新增电影</h2>
   <div class="card">
     <div class="card-body">
@@ -30,10 +30,21 @@
   <div class="alert alert-warning mt-3">
     提示：用户名为 <code>admin</code> 注册时会自动授予管理员角色。
   </div>
+
+  <div class="card mt-3">
+    <div class="card-body">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <h5 class="mb-0">待审核影评</h5>
+        <button id="refreshPendingBtn" class="btn btn-outline-dark btn-sm">刷新</button>
+      </div>
+      <div id="pendingReviews" class="vstack gap-2"></div>
+    </div>
+  </div>
 </div>
 
 <script src="/assets/app.js"></script>
 <script>
+  buildNav('admin');
   document.getElementById('saveBtn').addEventListener('click', async () => {
     const payload = {
       title: document.getElementById('title').value,
@@ -53,6 +64,54 @@
       document.getElementById('msg').textContent = e.message;
     }
   });
+
+  async function loadPendingReviews() {
+    const container = document.getElementById('pendingReviews');
+    try {
+      const list = await api('/admin/reviews/pending');
+      if (!list.length) {
+        container.innerHTML = '<div class="alert alert-light mb-0">暂无待审核影评</div>';
+        return;
+      }
+      container.innerHTML = list.map(r => `
+        <div class="border rounded p-2">
+          <div class="fw-semibold">${r.title || '(无标题)'}</div>
+          <div class="small text-muted mb-2">作者：${r.username} | 电影ID：${r.movieId}</div>
+          <div class="mb-2">${(r.content || '').slice(0, 180)}</div>
+          <div class="d-flex gap-2">
+            <button class="btn btn-sm btn-success" data-action="approve" data-id="${r.reviewId}">通过</button>
+            <button class="btn btn-sm btn-outline-danger" data-action="reject" data-id="${r.reviewId}">拒绝</button>
+          </div>
+        </div>
+      `).join('');
+
+      container.querySelectorAll('button[data-action]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const id = btn.getAttribute('data-id');
+          const action = btn.getAttribute('data-action');
+          try {
+            if (action === 'approve') {
+              await api(`/admin/reviews/${id}/approve`, {method: 'POST'});
+            } else {
+              const reason = prompt('请输入拒绝原因（可选）') || '';
+              await api(`/admin/reviews/${id}/reject`, {
+                method: 'POST',
+                body: JSON.stringify({reason})
+              });
+            }
+            loadPendingReviews();
+          } catch (e) {
+            alert(e.message);
+          }
+        });
+      });
+    } catch (e) {
+      container.innerHTML = `<div class="alert alert-danger mb-0">${e.message}</div>`;
+    }
+  }
+
+  document.getElementById('refreshPendingBtn').addEventListener('click', loadPendingReviews);
+  loadPendingReviews();
 </script>
 </body>
 </html>

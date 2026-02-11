@@ -8,10 +8,10 @@
   <link href="/assets/app.css" rel="stylesheet">
 </head>
 <body>
+<nav id="mainNav" class="navbar navbar-expand-lg navbar-dark"></nav>
 <div class="container py-4">
   <div class="d-flex justify-content-between align-items-center mb-3">
     <h2>电影列表</h2>
-    <a href="/index.html" class="btn btn-outline-dark">返回首页</a>
   </div>
   <div class="input-group mb-3">
     <input id="keyword" class="form-control" placeholder="输入关键词搜索电影">
@@ -21,6 +21,7 @@
 </div>
 <script src="/assets/app.js"></script>
 <script>
+  buildNav('movies');
   async function load() {
     const keyword = encodeURIComponent(document.getElementById('keyword').value || '');
     const data = await api(`/movies?keyword=${keyword}&page=0&size=24`);
