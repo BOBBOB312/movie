@@ -288,10 +288,13 @@
       }
       el.innerHTML = rec.slice(0, 6).map(r => `
         <div class="col-md-4 col-6">
-          <div class="stat-card text-start p-3">
-            <h6 class="mb-1">${r.title || '电影 #' + r.movieId}</h6>
-            <div class="small text-muted mb-2">推荐指数：${'★'.repeat(Math.min(r.score, 5))}${'☆'.repeat(Math.max(5 - r.score, 0))}</div>
-            <a class="btn btn-sm btn-outline-dark" href="/movie-detail.html?id=${r.movieId}">查看详情</a>
+          <div class="card movie-card h-100">
+            <img class="poster" src="${r.posterUrl || 'https://picsum.photos/seed/default/400/560'}" alt="poster">
+            <div class="card-body">
+              <h5>${r.title}</h5>
+              <p class="text-muted mb-1">${r.genre || ''} · ${r.releaseYear || ''}</p>
+              <a class="btn btn-sm btn-dark" href="/movie-detail.html?id=${r.id}">查看详情</a>
+            </div>
           </div>
         </div>
       `).join('');

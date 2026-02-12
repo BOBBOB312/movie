@@ -29,7 +29,7 @@
       <h3>为你推荐</h3>
       <button class="btn btn-dark" id="loadRecBtn">刷新推荐</button>
     </div>
-    <ul class="list-group" id="recommendations"></ul>
+    <div class="row g-3" id="recommendations"></div>
   </section>
 </main>
 
@@ -60,12 +60,23 @@
       const me = await api('/auth/me');
       const rec = await api(`/recommendations?userId=${me.id}`);
       if (!rec.length) {
-        list.innerHTML = '<li class="list-group-item">暂无推荐，请先给电影评分或点赞影评。</li>';
+        list.innerHTML = '<div class="col-12"><div class="alert alert-info">暂无推荐，请先给电影评分或点赞影评。</div></div>';
         return;
       }
-      list.innerHTML = rec.map(r => `<li class="list-group-item d-flex justify-content-between"><span>${r.title || ('电影#'+r.movieId)}</span><a href="/movie-detail.html?id=${r.movieId}">查看</a></li>`).join('');
+      list.innerHTML = rec.map(r => `
+        <div class="col-md-4">
+          <div class="card movie-card h-100">
+            <img class="poster" src="${r.posterUrl || 'https://picsum.photos/seed/default/400/560'}" alt="poster">
+            <div class="card-body">
+              <h5>${r.title}</h5>
+              <p class="text-muted mb-1">${r.genre || ''} · ${r.releaseYear || ''}</p>
+              <a class="btn btn-sm btn-dark" href="/movie-detail.html?id=${r.id}">查看详情</a>
+            </div>
+          </div>
+        </div>
+      `).join('');
     } catch (e) {
-      list.innerHTML = '<li class="list-group-item">登录后可查看个性化推荐。</li>';
+      list.innerHTML = '<div class="col-12"><div class="alert alert-info">登录后可查看个性化推荐。</div></div>';
     }
   }
 

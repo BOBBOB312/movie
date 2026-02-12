@@ -1,6 +1,7 @@
 package com.movie.movie.controller;
 
 import com.movie.movie.dto.CommonResponse;
+import com.movie.movie.exception.BusinessException;
 import com.movie.movie.exception.ForbiddenException;
 import com.movie.movie.exception.NotFoundException;
 import com.movie.movie.model.MovieEntity;

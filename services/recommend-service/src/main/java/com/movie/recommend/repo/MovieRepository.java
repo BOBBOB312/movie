@@ -40,5 +40,6 @@ public interface MovieRepository extends JpaRepository<MovieEntity, Long> {
      * @param limit 限制数量
      * @return 电影列表
      */
-    List<MovieEntity> findTopByOrderByReleaseYearDesc(int limit);
+    @Query(value = "SELECT * FROM movies ORDER BY release_year DESC LIMIT ?1", nativeQuery = true)
+    List<MovieEntity> findLatestMovies(int limit);
 }

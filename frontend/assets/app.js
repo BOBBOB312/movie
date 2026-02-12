@@ -99,7 +99,7 @@ function qs(name) {
 // Auth guard: redirect to login if not authenticated
 (function() {
   const page = location.pathname;
-  const publicPages = ['/login.html', '/register.html'];
+  const publicPages = ['/login.html', '/register.html', '/index.html', '/movies.html'];
   if (!publicPages.includes(page) && !token()) {
     location.href = '/login.html';
   }
